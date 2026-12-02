@@ -1,3 +1,6 @@
+<img width="1470" height="956" alt="Pasted 2026-12-02 at 6 06 20 PM" src="https://github.com/user-attachments/assets/e8637969-ba6e-4ce7-a313-000272343938" />
+
+
 # Cat Simulator 3D — Escape & Story
 
 A first-person retro PS1-style 3D cat adventure built with Three.js, TypeScript, and procedural Web Audio API — running locally in your browser on macOS and Windows with zero external assets.
