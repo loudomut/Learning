@@ -1,0 +1,6 @@
+{
+  "name": "Cat Simulator 3D",
+  "description": "First-person 3D cat simulator in a procedural apartment with owner AI, stealth hiding, physics props, and procedural Web Audio.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
