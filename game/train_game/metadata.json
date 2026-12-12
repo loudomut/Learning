@@ -1,0 +1,8 @@
+{
+  "name": "Диспетчер переезда",
+  "description": "Перволицевой 3D-симулятор дежурного по железнодорожному переезду с циклом суток, расписанием поездов, управлением шлагбаумом и обустройством будки.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

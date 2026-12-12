@@ -1,0 +1,71 @@
+{
+  "name": "dispatcher-crossing",
+  "productName": "Диспетчер переезда",
+  "description": "3D-симулятор дежурного по железнодорожному переезду.",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port=3000 --host=127.0.0.1",
+    "dev:app": "concurrently -k \"vite --port=3000 --host=127.0.0.1\" \"wait-on http://127.0.0.1:3000 && electron .\"",
+    "build": "vite build",
+    "build:mac": "npm run build && node scripts/build-mac.cjs arm64 zip",
+    "build:mac:x64": "npm run build && node scripts/build-mac.cjs x64 zip",
+    "build:mac:universal": "npm run build && node scripts/build-mac.cjs universal zip",
+    "build:mac:dmg": "npm run build && node scripts/build-mac.cjs arm64 dmg",
+    "preview": "vite preview",
+    "clean": "rm -rf dist build server.js",
+    "lint": "tsc --noEmit"
+  },
+  "dependencies": {
+    "lucide-react": "^0.546.0",
+    "motion": "^12.23.24",
+    "react": "^19.0.1",
+    "react-dom": "^19.0.1",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.3",
+    "@types/three": "^0.187.0",
+    "@vitejs/plugin-react": "^6.1.1",
+    "@types/node": "^22.14.0",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "autoprefixer": "^10.4.21",
+    "esbuild": "^0.28.2",
+    "tailwindcss": "^4.3.3",
+    "tsx": "^4.21.0",
+    "vite": "^8.3.0",
+    "typescript": "^7.0.2",
+    "@types/express": "^4.17.21",
+    "concurrently": "^9.2.1",
+    "electron": "^39.2.7",
+    "electron-builder": "^26.4.0",
+    "wait-on": "^8.0.4"
+  },
+  "main": "electron-main.cjs",
+  "build": {
+    "appId": "com.eduardtihomirov.dispatchercrossing",
+    "productName": "Диспетчер переезда",
+    "directories": {
+      "output": "build"
+    },
+    "files": [
+      "dist/**/*",
+      "electron-main.cjs",
+      "package.json"
+    ],
+    "mac": {
+      "identity": null,
+      "category": "public.app-category.games",
+      "target": [
+        "dmg",
+        "zip"
+      ]
+    }
+  },
+  "allowScripts": {
+    "electron@39.8.10": true,
+    "esbuild@0.28.2": true
+  }
+}
