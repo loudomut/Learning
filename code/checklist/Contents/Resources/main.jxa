@@ -1,0 +1,430 @@
+ObjC.import('Cocoa');
+ObjC.import('WebKit');
+ObjC.import('Foundation');
+
+var THEMES = [
+  { id: 'dark', title: 'Тёмный графит', dark: true, rgba: [0.055, 0.055, 0.063, 1.0] },
+  { id: 'pastel-pink', title: 'Пастельно-розовый', dark: false, rgba: [0.961, 0.863, 0.894, 1.0] },
+  { id: 'burgundy', title: 'Бургунди', dark: true, rgba: [0.157, 0.047, 0.082, 1.0] },
+  { id: 'dark-green', title: 'Тёмно-зелёный', dark: true, rgba: [0.043, 0.133, 0.090, 1.0] },
+  { id: 'mint', title: 'Мятный', dark: false, rgba: [0.824, 0.945, 0.910, 1.0] },
+  { id: 'transparent-black', title: 'Прозрачный чёрный', dark: true, rgba: [0.03, 0.03, 0.04, 0.72] },
+  { id: 'transparent-white', title: 'Прозрачный белый', dark: false, rgba: [0.98, 0.98, 0.99, 0.46] }
+];
+
+function safeUnwrapString(obj) {
+  try {
+    if (!obj) return '';
+    if (typeof obj === 'string') return obj;
+    if (typeof obj === 'function') obj = obj();
+    if (!obj) return '';
+    if (typeof obj === 'string') return obj;
+    if (typeof obj.isNil === 'function' && obj.isNil()) return '';
+    var val = ObjC.unwrap(obj);
+    if (typeof val === 'string') return val;
+    if (typeof obj.js === 'string') return obj.js;
+    if (typeof obj.UTF8String !== 'undefined') {
+      var utf8 = typeof obj.UTF8String === 'function' ? obj.UTF8String() : obj.UTF8String;
+      if (typeof utf8 === 'string') return utf8;
+    }
+    try {
+      var copied = $.NSString.stringWithString(obj);
+      var unwrapped = ObjC.unwrap(copied);
+      if (typeof unwrapped === 'string') return unwrapped;
+      if (copied && typeof copied.UTF8String !== 'undefined') {
+        var cUtf8 = typeof copied.UTF8String === 'function' ? copied.UTF8String() : copied.UTF8String;
+        if (typeof cUtf8 === 'string') return cUtf8;
+      }
+    } catch (e2) {}
+    if (val !== undefined && val !== null && typeof val !== 'object') return String(val);
+    return '';
+  } catch (e) {
+    return '';
+  }
+}
+
+function getAppSupportDir() {
+  try {
+    var home = safeUnwrapString($.NSHomeDirectory());
+    if (!home) {
+      var env = $.NSProcessInfo.processInfo.environment;
+      home = safeUnwrapString(env.objectForKey('HOME'));
+    }
+    if (!home) {
+      return '';
+    }
+    var appDir = home + '/Library/Application Support/Checklist';
+    try {
+      if (!$.NSFileManager.defaultManager.fileExistsAtPath(appDir)) {
+        $.NSFileManager.defaultManager.createDirectoryAtPathWithIntermediateDirectoriesAttributesError(
+          appDir,
+          true,
+          null,
+          null
+        );
+      }
+    } catch (dirErr) {}
+    return appDir;
+  } catch (e) {
+    return '';
+  }
+}
+
+function readStoredTasks(filePath) {
+  if (!filePath) return 'null';
+  try {
+    if ($.NSFileManager.defaultManager.fileExistsAtPath(filePath)) {
+      var content = $.NSString.stringWithContentsOfFileEncodingError(filePath, 4, null);
+      var raw = safeUnwrapString(content);
+      if (raw && raw.trim().length > 0) {
+        JSON.parse(raw);
+        return raw;
+      }
+    }
+  } catch (e) {}
+  return 'null';
+}
+
+function findThemeIndexById(themeId) {
+  for (var i = 0; i < THEMES.length; i++) {
+    if (THEMES[i].id === themeId) return i;
+  }
+  return 0;
+}
+
+function readStoredTheme(filePath) {
+  if (!filePath) return 'dark';
+  try {
+    if ($.NSFileManager.defaultManager.fileExistsAtPath(filePath)) {
+      var content = $.NSString.stringWithContentsOfFileEncodingError(filePath, 4, null);
+      var raw = safeUnwrapString(content).trim();
+      if (raw) {
+        return THEMES[findThemeIndexById(raw)].id;
+      }
+    }
+  } catch (e) {}
+  return 'dark';
+}
+
+function resolveResourcesDir(argv) {
+  try {
+    if (argv && argv.length > 0 && argv[0]) {
+      var argPath = String(argv[0]);
+      if ($.NSFileManager.defaultManager.fileExistsAtPath(argPath + '/index.html')) {
+        return argPath;
+      }
+    }
+  } catch (e) {}
+
+  try {
+    var env = $.NSProcessInfo.processInfo.environment;
+    var envPath = safeUnwrapString(env.objectForKey('CHECKLIST_RES_DIR'));
+    if (envPath && $.NSFileManager.defaultManager.fileExistsAtPath(envPath + '/index.html')) {
+      return envPath;
+    }
+  } catch (e) {}
+
+  try {
+    var bundlePath = safeUnwrapString($.NSBundle.mainBundle.bundlePath);
+    if (bundlePath) {
+      var candidate = bundlePath + '/Contents/Resources';
+      if ($.NSFileManager.defaultManager.fileExistsAtPath(candidate + '/index.html')) {
+        return candidate;
+      }
+    }
+  } catch (e) {}
+
+  try {
+    var args = $.NSProcessInfo.processInfo.arguments;
+    if (args && typeof args.objectAtIndex === 'function') {
+      var len = typeof args.count === 'number' ? args.count : 0;
+      for (var i = 0; i < len; i++) {
+        var s = safeUnwrapString(args.objectAtIndex(i));
+        if (s && s.indexOf('main.jxa') !== -1) {
+          var dir = s.substring(0, s.lastIndexOf('/'));
+          if (dir && $.NSFileManager.defaultManager.fileExistsAtPath(dir + '/index.html')) {
+            return dir;
+          }
+        }
+      }
+    }
+  } catch (e) {}
+
+  return '';
+}
+
+function run(argv) {
+  var app = $.NSApplication.sharedApplication;
+  app.setActivationPolicy($.NSApplicationActivationPolicyRegular);
+
+  var resourcesDir = resolveResourcesDir(argv);
+
+  if (resourcesDir) {
+    try {
+      var iconPath = resourcesDir + '/AppIcon.icns';
+      var icon = $.NSImage.alloc.initWithContentsOfFile(iconPath);
+      if (icon && (typeof icon.isNil !== 'function' || !icon.isNil())) {
+        app.setApplicationIconImage(icon);
+      }
+    } catch (e) {}
+  }
+
+  var onSelectTheme = null;
+  var onShowMainWindow = null;
+  var appDelegate = null;
+
+  try {
+    ObjC.registerSubclass({
+      name: 'ChecklistAppDelegate',
+      superclass: 'NSObject',
+      protocols: ['NSApplicationDelegate'],
+      methods: {
+        'applicationShouldTerminateAfterLastWindowClosed:': {
+          types: ['bool', ['id']],
+          implementation: function () {
+            return true;
+          }
+        },
+        'selectTheme:': {
+          types: ['void', ['id']],
+          implementation: function (sender) {
+            try {
+              if (onSelectTheme && sender) {
+                var rawTag = typeof sender.tag === 'function' ? sender.tag() : sender.tag;
+                onSelectTheme(Number(rawTag));
+              }
+            } catch (e) {}
+          }
+        },
+        'showMainWindow:': {
+          types: ['void', ['id']],
+          implementation: function () {
+            try {
+              if (onShowMainWindow) onShowMainWindow();
+            } catch (e) {}
+          }
+        }
+      }
+    });
+    appDelegate = $.ChecklistAppDelegate.alloc.init;
+    app.delegate = appDelegate;
+  } catch (e) {}
+
+  var appSupportDir = getAppSupportDir();
+  var dataFilePath = appSupportDir ? appSupportDir + '/tasks.json' : '';
+  var themeFilePath = appSupportDir ? appSupportDir + '/theme.txt' : '';
+  var activeThemeId = readStoredTheme(themeFilePath);
+  var initialThemeIdx = findThemeIndexById(activeThemeId);
+  var themeMenuItems = [];
+
+  var menubar = $.NSMenu.new;
+  var appMenuItem = $.NSMenuItem.new;
+  menubar.addItem(appMenuItem);
+  app.mainMenu = menubar;
+
+  var appMenu = $.NSMenu.new;
+  appMenu.addItem($.NSMenuItem.alloc.initWithTitleActionKeyEquivalent('Завершить Чек-лист', 'terminate:', 'q'));
+  appMenuItem.submenu = appMenu;
+
+  var editMenuItem = $.NSMenuItem.new;
+  menubar.addItem(editMenuItem);
+  var editMenu = $.NSMenu.alloc.initWithTitle('Правка');
+  editMenu.addItem($.NSMenuItem.alloc.initWithTitleActionKeyEquivalent('Отменить', 'undo:', 'z'));
+  editMenu.addItem($.NSMenuItem.alloc.initWithTitleActionKeyEquivalent('Повторить', 'redo:', 'Z'));
+  editMenu.addItem($.NSMenuItem.separatorItem);
+  editMenu.addItem($.NSMenuItem.alloc.initWithTitleActionKeyEquivalent('Вырезать', 'cut:', 'x'));
+  editMenu.addItem($.NSMenuItem.alloc.initWithTitleActionKeyEquivalent('Копировать', 'copy:', 'c'));
+  editMenu.addItem($.NSMenuItem.alloc.initWithTitleActionKeyEquivalent('Вставить', 'paste:', 'v'));
+  editMenu.addItem($.NSMenuItem.alloc.initWithTitleActionKeyEquivalent('Выбрать всё', 'selectAll:', 'a'));
+  editMenuItem.submenu = editMenu;
+
+  var themeMenuItem = $.NSMenuItem.new;
+  menubar.addItem(themeMenuItem);
+  var themeMenu = $.NSMenu.alloc.initWithTitle('Фон');
+  themeMenu.autoenablesItems = false;
+  for (var tIdx = 0; tIdx < THEMES.length; tIdx++) {
+    var tItem = $.NSMenuItem.alloc.initWithTitleActionKeyEquivalent(
+      THEMES[tIdx].title,
+      'selectTheme:',
+      ''
+    );
+    if (appDelegate) {
+      tItem.target = appDelegate;
+    }
+    tItem.enabled = true;
+    tItem.tag = tIdx;
+    tItem.state = tIdx === initialThemeIdx ? 1 : 0;
+    themeMenu.addItem(tItem);
+    themeMenuItems.push(tItem);
+  }
+  themeMenuItem.submenu = themeMenu;
+
+  var windowMenuItem = $.NSMenuItem.new;
+  menubar.addItem(windowMenuItem);
+  var windowMenu = $.NSMenu.alloc.initWithTitle('Окно');
+  windowMenu.addItem($.NSMenuItem.alloc.initWithTitleActionKeyEquivalent('Закрыть', 'performClose:', 'w'));
+  windowMenu.addItem($.NSMenuItem.alloc.initWithTitleActionKeyEquivalent('Свернуть', 'performMiniaturize:', 'm'));
+  windowMenuItem.submenu = windowMenu;
+
+  var style = $.NSWindowStyleMaskTitled |
+              $.NSWindowStyleMaskClosable |
+              $.NSWindowStyleMaskMiniaturizable |
+              $.NSWindowStyleMaskResizable;
+
+  var rect = $.NSMakeRect(0, 0, 360, 440);
+  var win = $.NSWindow.alloc.initWithContentRectStyleMaskBackingDefer(
+    rect,
+    style,
+    $.NSBackingStoreBuffered,
+    false
+  );
+  win.title = 'Чек-лист';
+  win.minSize = $.NSMakeSize(260, 175);
+  win.titlebarAppearsTransparent = true;
+  win.opaque = false;
+  win.hasShadow = true;
+  win.center;
+
+  function buildSeedScript(themeId) {
+    var initialRaw = readStoredTasks(dataFilePath);
+    initialRaw = initialRaw.split(String.fromCharCode(8232)).join(' ').split(String.fromCharCode(8233)).join(' ');
+    return $.WKUserScript.alloc.initWithSourceInjectionTimeForMainFrameOnly(
+      'window.__INITIAL_TASKS__ = ' + initialRaw + '; window.__INITIAL_THEME__ = "' + themeId + '";',
+      0,
+      true
+    );
+  }
+
+  var config = $.WKWebViewConfiguration.alloc.init;
+  var ucc = config.userContentController;
+
+  if (appSupportDir) {
+    try {
+      ucc.addUserScript(buildSeedScript(activeThemeId));
+
+      ObjC.registerSubclass({
+        name: 'ChecklistMessageHandler',
+        superclass: 'NSObject',
+        protocols: ['WKScriptMessageHandler'],
+        methods: {
+          'userContentController:didReceiveScriptMessage:': {
+            types: ['void', ['id', 'id']],
+            implementation: function (controller, message) {
+              try {
+                if (!message || !dataFilePath) return;
+                var bodyStr = safeUnwrapString(message.body);
+                if (bodyStr) {
+                  var nsStr = $.NSString.stringWithString(bodyStr);
+                  nsStr.writeToFileAtomicallyEncodingError(dataFilePath, true, 4, null);
+                }
+              } catch (err) {}
+            }
+          }
+        }
+      });
+      var msgHandler = $.ChecklistMessageHandler.alloc.init;
+      config.userContentController.addScriptMessageHandlerName(msgHandler, 'saveTasks');
+    } catch (e) {}
+  }
+
+  var webView = $.WKWebView.alloc.initWithFrameConfiguration(win.contentView.bounds, config);
+  webView.autoresizingMask = $.NSViewWidthSizable | $.NSViewHeightSizable;
+  try {
+    webView.setValueForKey($.NSNumber.numberWithBool(false), 'drawsBackground');
+  } catch (e) {}
+
+  function applyWindowTheme(idx) {
+    var safeIdx = idx >= 0 && idx < THEMES.length ? idx : 0;
+    var theme = THEMES[safeIdx];
+    try {
+      var appName = theme.dark ? $.NSAppearanceNameDarkAqua : $.NSAppearanceNameAqua;
+      if (appName) {
+        win.appearance = $.NSAppearance.appearanceNamed(appName);
+      }
+      var isOpaque = theme.rgba[3] >= 0.99;
+      win.opaque = isOpaque;
+      win.backgroundColor = $.NSColor.colorWithRedGreenBlueAlpha(
+        theme.rgba[0],
+        theme.rgba[1],
+        theme.rgba[2],
+        theme.rgba[3]
+      );
+      win.invalidateShadow;
+    } catch (e) {}
+
+    for (var i = 0; i < themeMenuItems.length; i++) {
+      try {
+        themeMenuItems[i].state = i === safeIdx ? 1 : 0;
+      } catch (e) {}
+    }
+
+    return theme;
+  }
+
+  function refreshChecklistScripts(themeId) {
+    try {
+      ucc.removeAllUserScripts();
+      ucc.addUserScript(buildSeedScript(themeId));
+    } catch (e) {}
+    try {
+      var wvUcc = webView.configuration.userContentController;
+      if (wvUcc && wvUcc !== ucc) {
+        wvUcc.removeAllUserScripts();
+        wvUcc.addUserScript(buildSeedScript(themeId));
+      }
+    } catch (e) {}
+  }
+
+  function loadChecklistPage(themeId) {
+    if (!resourcesDir) return;
+    var htmlPath = resourcesDir + '/index.html';
+    var fileUrl = $.NSURL.fileURLWithPath(htmlPath);
+    try {
+      var comps = $.NSURLComponents.componentsWithURLResolvingAgainstBaseURL(fileUrl, false);
+      if (comps && (typeof comps.isNil !== 'function' || !comps.isNil())) {
+        comps.query = 'theme=' + encodeURIComponent(themeId || activeThemeId) + '&v=' + Date.now();
+        var rawTasks = readStoredTasks(dataFilePath);
+        if (rawTasks && rawTasks !== 'null' && rawTasks.length < 32000) {
+          comps.percentEncodedFragment = 'tasks=' + encodeURIComponent(rawTasks);
+        }
+        var queryUrl = comps.URL;
+        if (queryUrl && (typeof queryUrl.isNil !== 'function' || !queryUrl.isNil())) {
+          fileUrl = queryUrl;
+        }
+      }
+    } catch (e) {}
+    var dirUrl = $.NSURL.fileURLWithPath(resourcesDir);
+    webView.loadFileURLAllowingReadAccessToURL(fileUrl, dirUrl);
+  }
+
+  onSelectTheme = function (idx) {
+    var theme = applyWindowTheme(idx);
+    activeThemeId = theme.id;
+
+    if (themeFilePath) {
+      try {
+        var nsTheme = $.NSString.stringWithString(theme.id);
+        nsTheme.writeToFileAtomicallyEncodingError(themeFilePath, true, 4, null);
+      } catch (e) {}
+    }
+
+    refreshChecklistScripts(theme.id);
+    loadChecklistPage(theme.id);
+  };
+
+  onShowMainWindow = function () {
+    try {
+      win.makeKeyAndOrderFront(null);
+      app.activateIgnoringOtherApps(true);
+    } catch (e) {}
+  };
+
+  applyWindowTheme(initialThemeIdx);
+  loadChecklistPage(activeThemeId);
+
+  win.contentView.addSubview(webView);
+  win.makeKeyAndOrderFront(null);
+
+  app.activateIgnoringOtherApps(true);
+  app.run;
+}

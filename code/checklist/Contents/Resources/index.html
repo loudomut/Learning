@@ -1,0 +1,732 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Чек-лист</title>
+  <style>
+    :root,
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0e0e10;
+      --surface: #151519;
+      --surface-hover: #1b1b21;
+      --tab-active: #23232a;
+      --tab-count: #d4d4d8;
+      --btn-bg: #222229;
+      --btn-hover: #2c2c35;
+      --btn-border: #2e2e36;
+      --border: #26262c;
+      --item-border: #1f1f25;
+      --text: #f4f4f5;
+      --muted: #8e8e98;
+      --placeholder: #676772;
+      --check-border: #484854;
+      --strike: #52525b;
+      --accent: #34d399;
+      --accent-soft: rgba(52, 211, 153, 0.16);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.12);
+    }
+
+    :root[data-theme="pastel-pink"] {
+      color-scheme: light;
+      --bg: #f5dce4;
+      --surface: #fbeaf0;
+      --surface-hover: #f3d8e1;
+      --tab-active: #ebd0d9;
+      --tab-count: #3b242c;
+      --btn-bg: #efd4dd;
+      --btn-hover: #e5c4cf;
+      --btn-border: #dbb7c3;
+      --border: #e3beca;
+      --item-border: #edd2dc;
+      --text: #26161c;
+      --muted: #7a5663;
+      --placeholder: #9a7481;
+      --check-border: #be95a3;
+      --strike: #a37b89;
+      --accent: #c84b78;
+      --accent-soft: rgba(200, 75, 120, 0.14);
+      --danger: #be123c;
+      --danger-soft: rgba(190, 18, 60, 0.1);
+    }
+
+    :root[data-theme="burgundy"] {
+      color-scheme: dark;
+      --bg: #280c15;
+      --surface: #35121d;
+      --surface-hover: #401724;
+      --tab-active: #4c1c2b;
+      --tab-count: #f4d7e0;
+      --btn-bg: #491b2a;
+      --btn-hover: #582133;
+      --btn-border: #63283c;
+      --border: #542131;
+      --item-border: #461a28;
+      --text: #faf0f3;
+      --muted: #c497a6;
+      --placeholder: #9f7080;
+      --check-border: #7a4154;
+      --strike: #8c5567;
+      --accent: #f472b6;
+      --accent-soft: rgba(244, 114, 182, 0.18);
+      --danger: #fda4af;
+      --danger-soft: rgba(253, 164, 175, 0.14);
+    }
+
+    :root[data-theme="dark-green"] {
+      color-scheme: dark;
+      --bg: #0b2217;
+      --surface: #112e20;
+      --surface-hover: #173b29;
+      --tab-active: #1d4a34;
+      --tab-count: #d1fae5;
+      --btn-bg: #1b4330;
+      --btn-hover: #23543d;
+      --btn-border: #286146;
+      --border: #204d37;
+      --item-border: #183d2b;
+      --text: #ecfdf5;
+      --muted: #86b89e;
+      --placeholder: #62947b;
+      --check-border: #3d7558;
+      --strike: #588a70;
+      --accent: #34d399;
+      --accent-soft: rgba(52, 211, 153, 0.18);
+      --danger: #fca5a5;
+      --danger-soft: rgba(252, 165, 165, 0.14);
+    }
+
+    :root[data-theme="mint"] {
+      color-scheme: light;
+      --bg: #d2f1e8;
+      --surface: #e5f9f3;
+      --surface-hover: #c8ece1;
+      --tab-active: #bde6da;
+      --tab-count: #15312a;
+      --btn-bg: #c9ece1;
+      --btn-hover: #b8e3d6;
+      --btn-border: #a6d7c8;
+      --border: #aedbd0;
+      --item-border: #c3e8de;
+      --text: #122621;
+      --muted: #476d63;
+      --placeholder: #688e84;
+      --check-border: #8ebcb0;
+      --strike: #6f978d;
+      --accent: #168a6e;
+      --accent-soft: rgba(22, 138, 110, 0.15);
+      --danger: #b91c1c;
+      --danger-soft: rgba(185, 28, 28, 0.1);
+    }
+
+    :root[data-theme="transparent-black"] {
+      color-scheme: dark;
+      --bg: transparent;
+      --surface: rgba(255, 255, 255, 0.06);
+      --surface-hover: rgba(255, 255, 255, 0.10);
+      --tab-active: rgba(255, 255, 255, 0.15);
+      --tab-count: #f4f4f5;
+      --btn-bg: rgba(255, 255, 255, 0.10);
+      --btn-hover: rgba(255, 255, 255, 0.16);
+      --btn-border: rgba(255, 255, 255, 0.16);
+      --border: rgba(255, 255, 255, 0.13);
+      --item-border: rgba(255, 255, 255, 0.09);
+      --text: #f4f4f5;
+      --muted: #a1a1aa;
+      --placeholder: #71717a;
+      --check-border: rgba(255, 255, 255, 0.34);
+      --strike: #71717a;
+      --accent: #34d399;
+      --accent-soft: rgba(52, 211, 153, 0.18);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.15);
+    }
+
+    :root[data-theme="transparent-white"] {
+      color-scheme: light;
+      --bg: transparent;
+      --surface: rgba(255, 255, 255, 0.16);
+      --surface-hover: rgba(255, 255, 255, 0.24);
+      --tab-active: rgba(255, 255, 255, 0.46);
+      --tab-count: #18181b;
+      --btn-bg: rgba(255, 255, 255, 0.24);
+      --btn-hover: rgba(255, 255, 255, 0.38);
+      --btn-border: rgba(24, 24, 27, 0.16);
+      --border: rgba(24, 24, 27, 0.14);
+      --item-border: rgba(24, 24, 27, 0.09);
+      --text: #1f2937;
+      --muted: #3f3f46;
+      --placeholder: #52525b;
+      --check-border: rgba(24, 24, 27, 0.45);
+      --strike: #52525b;
+      --accent: #059669;
+      --accent-soft: rgba(5, 150, 105, 0.18);
+      --danger: #b91c1c;
+      --danger-soft: rgba(185, 28, 28, 0.14);
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+      font-size: 13.5px;
+      line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+      transition: background-color 150ms ease, color 150ms ease;
+    }
+
+    .app {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 10px 14px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tabs {
+      display: inline-flex;
+      padding: 3px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      gap: 2px;
+      transition: background-color 150ms ease, border-color 150ms ease;
+    }
+
+    .tab {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background-color 140ms ease, color 140ms ease;
+    }
+
+    .tab:hover { color: var(--text); }
+
+    .tab.active {
+      background: var(--tab-active);
+      color: var(--text);
+    }
+
+    .count {
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-variant-numeric: tabular-nums;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .tab.active .count { color: var(--tab-count); }
+
+    .clear-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font: inherit;
+      font-size: 12px;
+      cursor: pointer;
+      padding: 4px 7px;
+      border-radius: 6px;
+      transition: color 140ms ease, background-color 140ms ease;
+    }
+
+    .clear-btn:hover {
+      color: var(--text);
+      background: var(--surface);
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      overflow: hidden;
+      transition: background-color 150ms ease, border-color 150ms ease;
+    }
+
+    .add-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 8px 6px 11px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .add-input {
+      flex: 1;
+      min-width: 0;
+      border: 0;
+      background: transparent;
+      color: var(--text);
+      font: inherit;
+      font-size: 13.5px;
+      outline: none;
+      padding: 5px 2px;
+      user-select: text;
+    }
+
+    .add-input::placeholder { color: var(--placeholder); }
+
+    .add-btn {
+      width: 30px;
+      height: 30px;
+      flex-shrink: 0;
+      border: 1px solid var(--btn-border);
+      background: var(--btn-bg);
+      color: var(--text);
+      border-radius: 7px;
+      font-size: 18px;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 140ms ease, transform 120ms ease;
+    }
+
+    .add-btn:hover { background: var(--btn-hover); }
+    .add-btn:active { transform: scale(0.95); }
+
+    .list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 10px 5px 6px;
+      border-bottom: 1px solid var(--item-border);
+      transition: opacity 160ms ease, transform 160ms ease, background-color 120ms ease;
+    }
+
+    .item:last-child { border-bottom: 0; }
+    .item:hover { background: var(--surface-hover); }
+
+    .item.leaving {
+      opacity: 0;
+      transform: translateX(6px);
+    }
+
+    .check-btn {
+      width: 30px;
+      height: 30px;
+      flex-shrink: 0;
+      border: 0;
+      background: transparent;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      border-radius: 7px;
+    }
+
+    .check-box {
+      width: 17px;
+      height: 17px;
+      border-radius: 5px;
+      border: 1.5px solid var(--check-border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: border-color 140ms ease, background-color 140ms ease;
+    }
+
+    .check-btn:hover .check-box { border-color: var(--accent); }
+
+    .check-box.checked {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .check-svg {
+      width: 11px;
+      height: 11px;
+      stroke: var(--accent);
+      stroke-width: 2.3;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      opacity: 0;
+      transform: scale(0.8);
+      transition: opacity 120ms ease, transform 120ms ease;
+    }
+
+    .check-box.checked .check-svg {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .item-text {
+      flex: 1;
+      min-width: 0;
+      word-break: break-word;
+      user-select: text;
+    }
+
+    .item-text.archived {
+      color: var(--muted);
+      text-decoration: line-through;
+      text-decoration-color: var(--strike);
+    }
+
+    .item-date {
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-variant-numeric: tabular-nums;
+      font-size: 11px;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    .del-btn {
+      width: 26px;
+      height: 26px;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      border-radius: 6px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      flex-shrink: 0;
+      opacity: 0.7;
+      transition: opacity 120ms ease, color 120ms ease, background-color 120ms ease;
+    }
+
+    .del-btn:hover {
+      opacity: 1;
+      color: var(--danger);
+      background: var(--danger-soft);
+    }
+
+    .empty {
+      padding: 18px 14px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 12.5px;
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <div class="toolbar">
+      <div class="tabs" role="tablist">
+        <button id="tab-active" class="tab active" type="button" role="tab">
+          <span>Задачи</span>
+          <span id="count-active" class="count">0</span>
+        </button>
+        <button id="tab-archive" class="tab" type="button" role="tab">
+          <span>Архив</span>
+          <span id="count-archive" class="count">0</span>
+        </button>
+      </div>
+      <button id="clear-archive" class="clear-btn" type="button" hidden>Очистить архив</button>
+    </div>
+
+    <section class="panel">
+      <form id="add-form" class="add-row">
+        <input
+          id="new-task"
+          class="add-input"
+          type="text"
+          placeholder="Новая задача..."
+          autocomplete="off"
+        />
+        <button class="add-btn" type="submit" aria-label="Добавить задачу" title="Добавить задачу">+</button>
+      </form>
+      <ul id="task-list" class="list"></ul>
+      <div id="empty-state" class="empty" hidden></div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      var STORAGE_KEY = 'mac_checklist_tasks_v1';
+      var THEME_KEY = 'mac_checklist_theme_v1';
+      var TAB_KEY = 'mac_checklist_tab_v1';
+      var DRAFT_KEY = 'mac_checklist_draft_v1';
+      var currentTab = 'active';
+      try {
+        if (sessionStorage.getItem(TAB_KEY) === 'archive') currentTab = 'archive';
+      } catch (e) {}
+      var tasks = loadInitialTasks();
+
+      function getThemeFromLocation() {
+        try {
+          var search = window.location.search || '';
+          var match = search.match(/[?&]theme=([^&]+)/);
+          if (match && match[1]) {
+            return decodeURIComponent(match[1]);
+          }
+        } catch (e) {}
+        return '';
+      }
+
+      function applyTheme(themeId) {
+        var valid = [
+          'dark',
+          'pastel-pink',
+          'burgundy',
+          'dark-green',
+          'mint',
+          'transparent-black',
+          'transparent-white'
+        ];
+        var next = valid.indexOf(themeId) !== -1 ? themeId : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+      }
+
+      try {
+        var savedTheme =
+          getThemeFromLocation() ||
+          window.__INITIAL_THEME__ ||
+          localStorage.getItem(THEME_KEY) ||
+          'dark';
+        applyTheme(savedTheme);
+      } catch (e) {
+        applyTheme('dark');
+      }
+
+      var tabActive = document.getElementById('tab-active');
+      var tabArchive = document.getElementById('tab-archive');
+      var countActive = document.getElementById('count-active');
+      var countArchive = document.getElementById('count-archive');
+      var clearArchiveBtn = document.getElementById('clear-archive');
+      var addForm = document.getElementById('add-form');
+      var newTaskInput = document.getElementById('new-task');
+      var taskList = document.getElementById('task-list');
+      var emptyState = document.getElementById('empty-state');
+
+      try {
+        var savedDraft = sessionStorage.getItem(DRAFT_KEY);
+        if (savedDraft) newTaskInput.value = savedDraft;
+      } catch (e) {}
+
+      function getTasksFromLocation() {
+        try {
+          var hash = window.location.hash || '';
+          var match = hash.match(/tasks=([^&]+)/);
+          if (match && match[1]) {
+            var parsed = JSON.parse(decodeURIComponent(match[1]));
+            if (Array.isArray(parsed)) return parsed;
+          }
+        } catch (e) {}
+        return null;
+      }
+
+      function loadInitialTasks() {
+        var list = null;
+        var cameFromLocalStorageOnly = false;
+        try {
+          var fromHash = getTasksFromLocation();
+          if (Array.isArray(fromHash)) {
+            list = fromHash;
+          } else if (Array.isArray(window.__INITIAL_TASKS__)) {
+            list = window.__INITIAL_TASKS__;
+          } else {
+            var raw = localStorage.getItem(STORAGE_KEY);
+            if (raw) {
+              var parsed = JSON.parse(raw);
+              if (Array.isArray(parsed)) {
+                list = parsed;
+                cameFromLocalStorageOnly = true;
+              }
+            }
+          }
+        } catch (e) {}
+        if (!Array.isArray(list)) list = [];
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); } catch (e) {}
+        if (cameFromLocalStorageOnly && list.length > 0) {
+          try {
+            if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.saveTasks) {
+              window.webkit.messageHandlers.saveTasks.postMessage(JSON.stringify(list));
+            }
+          } catch (e) {}
+        }
+        return list;
+      }
+
+      function persistTasks() {
+        var json = JSON.stringify(tasks);
+        try { localStorage.setItem(STORAGE_KEY, json); } catch (e) {}
+        try {
+          if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.saveTasks) {
+            window.webkit.messageHandlers.saveTasks.postMessage(json);
+          }
+        } catch (e) {}
+      }
+
+      function formatDate(ts) {
+        if (!ts) return '';
+        var d = new Date(ts);
+        var now = new Date();
+        if (d.toDateString() === now.toDateString()) return 'сегодня';
+        var dd = String(d.getDate()).padStart(2, '0');
+        var mm = String(d.getMonth() + 1).padStart(2, '0');
+        return dd + '.' + mm;
+      }
+
+      function render() {
+        var active = tasks.filter(function (t) { return !t.archived; });
+        var archived = tasks.filter(function (t) { return t.archived; });
+
+        countActive.textContent = String(active.length);
+        countArchive.textContent = String(archived.length);
+
+        tabActive.classList.toggle('active', currentTab === 'active');
+        tabArchive.classList.toggle('active', currentTab === 'archive');
+
+        addForm.hidden = currentTab !== 'active';
+        clearArchiveBtn.hidden = currentTab !== 'archive' || archived.length === 0;
+
+        var visible = currentTab === 'active' ? active : archived;
+        taskList.innerHTML = '';
+
+        if (visible.length === 0) {
+          emptyState.hidden = false;
+          emptyState.textContent = currentTab === 'active'
+            ? 'Список пуст — введите задачу выше и нажмите +'
+            : 'Архив пуст — отмеченные галочкой задачи появятся здесь';
+          return;
+        }
+
+        emptyState.hidden = true;
+
+        visible.forEach(function (item) {
+          var li = document.createElement('li');
+          li.className = 'item';
+
+          var checkBtn = document.createElement('button');
+          checkBtn.type = 'button';
+          checkBtn.className = 'check-btn';
+          checkBtn.setAttribute('aria-label', item.archived ? 'Вернуть в задачи' : 'Отметить выполненной');
+
+          var box = document.createElement('span');
+          box.className = 'check-box' + (item.archived ? ' checked' : '');
+          box.innerHTML = '<svg class="check-svg" viewBox="0 0 12 12"><polyline points="2.2 6.4 4.8 9 9.8 3.2"></polyline></svg>';
+          checkBtn.appendChild(box);
+
+          checkBtn.addEventListener('click', function () {
+            if (!item.archived) {
+              box.classList.add('checked');
+              li.classList.add('leaving');
+              setTimeout(function () {
+                item.archived = true;
+                item.archivedAt = Date.now();
+                persistTasks();
+                render();
+              }, 160);
+            } else {
+              item.archived = false;
+              delete item.archivedAt;
+              persistTasks();
+              render();
+            }
+          });
+
+          var textSpan = document.createElement('span');
+          textSpan.className = 'item-text' + (item.archived ? ' archived' : '');
+          textSpan.textContent = item.text;
+
+          li.appendChild(checkBtn);
+          li.appendChild(textSpan);
+
+          if (item.archived) {
+            var dateSpan = document.createElement('span');
+            dateSpan.className = 'item-date';
+            dateSpan.textContent = formatDate(item.archivedAt);
+            li.appendChild(dateSpan);
+
+            var delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'del-btn';
+            delBtn.setAttribute('aria-label', 'Удалить');
+            delBtn.textContent = '×';
+            delBtn.addEventListener('click', function () {
+              tasks = tasks.filter(function (t) { return t.id !== item.id; });
+              persistTasks();
+              render();
+            });
+            li.appendChild(delBtn);
+          }
+
+          taskList.appendChild(li);
+        });
+      }
+
+      newTaskInput.addEventListener('input', function () {
+        try { sessionStorage.setItem(DRAFT_KEY, newTaskInput.value); } catch (e) {}
+      });
+
+      addForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var value = newTaskInput.value.trim();
+        if (!value) {
+          newTaskInput.focus();
+          return;
+        }
+        tasks.push({
+          id: String(Date.now()) + '-' + Math.random().toString(36).slice(2, 7),
+          text: value,
+          archived: false,
+          createdAt: Date.now()
+        });
+        newTaskInput.value = '';
+        try { sessionStorage.removeItem(DRAFT_KEY); } catch (e) {}
+        persistTasks();
+        render();
+        newTaskInput.focus();
+      });
+
+      tabActive.addEventListener('click', function () {
+        currentTab = 'active';
+        try { sessionStorage.setItem(TAB_KEY, 'active'); } catch (e) {}
+        render();
+      });
+
+      tabArchive.addEventListener('click', function () {
+        currentTab = 'archive';
+        try { sessionStorage.setItem(TAB_KEY, 'archive'); } catch (e) {}
+        render();
+      });
+
+      clearArchiveBtn.addEventListener('click', function () {
+        tasks = tasks.filter(function (t) { return !t.archived; });
+        persistTasks();
+        render();
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>

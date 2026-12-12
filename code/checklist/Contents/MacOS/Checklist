@@ -1,0 +1,4 @@
+#!/bin/sh
+RES_DIR="$(cd "$(dirname "$0")/../Resources" && pwd)"
+export CHECKLIST_RES_DIR="$RES_DIR"
+exec /usr/bin/osascript -l JavaScript "$RES_DIR/main.jxa" "$RES_DIR"
